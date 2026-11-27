@@ -628,11 +628,13 @@
 			var warehouse_id = $(this).find('td.warehouse_select select').val();
 			var available_quantity_value = $(this).find('td.po_quantities input').val();
 			var quantity_value = $(this).find('td.quantities input').val();
+			$(this).closest('.sortable.item').css('background-color', 'white');
 			if (warehouse_id == '' || warehouse_id == undefined) {
 				check_warehouse_status = false;
 			}
 			if (parseFloat(available_quantity_value) < parseFloat(quantity_value)) {
 				check_available_quantity_status = false;
+				$(this).closest('.sortable.item').css('background-color', 'lightpink');
 			}
 		})
 		if (check_warehouse_status == true && check_available_quantity_status == true) {
