@@ -81,12 +81,16 @@ class Sitephotos_model extends App_Model
 
     public function listing_timeline()
     {
+        $module_name = 'site_timeline_photos';
         $default_project = get_default_project();
         $data = $this->input->post();
         $search = !empty($data['search']) ? $data['search'] : NULL;
         $areas = !empty($data['area']) && is_array($data['area']) ? $data['area'] : [];
         $rfis = !empty($data['rfi']) && is_array($data['rfi']) ? $data['rfi'] : [];
         $drawings = !empty($data['drawing']) && is_array($data['drawing']) ? $data['drawing'] : [];
+        update_module_filter($module_name, 'area', !empty($areas) ? implode(',', $areas) : NULL);
+        update_module_filter($module_name, 'rfi', !empty($rfis) ? implode(',', $rfis) : NULL);
+        update_module_filter($module_name, 'drawing', !empty($drawings) ? implode(',', $drawings) : NULL);
 
         $this->db->where('project_id', $default_project);
         if (!empty($search)) {

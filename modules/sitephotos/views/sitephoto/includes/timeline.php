@@ -1,6 +1,7 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed'); ?>
 
 <link href="<?php echo module_dir_url(SITEPHOTOS_MODULE_NAME, 'assets/css/timeline.css'); ?>?v=<?php echo SITEPHOTO_REVISION; ?>" rel="stylesheet" type="text/css"/>
+<?php $module_name = 'site_timeline_photos'; ?>
 
 <div class="row mtop20">
     <?php
@@ -28,18 +29,29 @@
     </div>
     <div class="col-md-3 form-group">
         <?php
-        echo render_select('timeline_area[]', $areas, array('id', 'area_name'), '', array(), array('data-width' => '100%', 'data-none-selected-text' => _l('Areas'), 'multiple' => true, 'data-actions-box' => true), array(), 'no-mbot', '', false);
+        $area_filter = get_module_filter($module_name, 'area');
+        $area_filter_val = !empty($area_filter) ? explode(",", $area_filter->filter_value) : [];
+        echo render_select('timeline_area[]', $areas, array('id', 'area_name'), '', $area_filter_val, array('data-width' => '100%', 'data-none-selected-text' => _l('Areas'), 'multiple' => true, 'data-actions-box' => true), array(), 'no-mbot', '', false);
         ?>
     </div>
     <div class="col-md-3 form-group">
         <?php
-        echo render_select('timeline_rfi[]', $rfis, array('ticketid', 'subject'), '', array(), array('data-width' => '100%', 'data-none-selected-text' => _l('RFI'), 'multiple' => true, 'data-actions-box' => true), array(), 'no-mbot', '', false);
+        $rfi_filter = get_module_filter($module_name, 'rfi');
+        $rfi_filter_val = !empty($rfi_filter) ? explode(",", $rfi_filter->filter_value) : [];
+        echo render_select('timeline_rfi[]', $rfis, array('ticketid', 'subject'), '', $rfi_filter_val, array('data-width' => '100%', 'data-none-selected-text' => _l('RFI'), 'multiple' => true, 'data-actions-box' => true), array(), 'no-mbot', '', false);
         ?>
     </div>
     <div class="col-md-3 form-group">
         <?php
-        echo render_select('timeline_drawing[]', $drawings, array('id', 'name'), '', array(), array('data-width' => '100%', 'data-none-selected-text' => _l('Drawings'), 'multiple' => true, 'data-actions-box' => true), array(), 'no-mbot', '', false);
+        $drawing_filter = get_module_filter($module_name, 'drawing');
+        $drawing_filter_val = !empty($drawing_filter) ? explode(",", $drawing_filter->filter_value) : [];
+        echo render_select('timeline_drawing[]', $drawings, array('id', 'name'), '', $drawing_filter_val, array('data-width' => '100%', 'data-none-selected-text' => _l('Drawings'), 'multiple' => true, 'data-actions-box' => true), array(), 'no-mbot', '', false);
         ?>
+    </div>
+    <div class="col-md-1 form-group">
+        <a href="javascript:void(0)" class="btn btn-info btn-icon reset_all_filters">
+           <?php echo _l('reset_filter'); ?>
+        </a>
     </div>
     <?php
     if (has_permission('sitephotos', '', 'create') || is_admin()) { ?>

@@ -26,6 +26,67 @@ function loadPhotos() {
     }, 'json');
 }
 
+appValidateForm($('#upload_form'), {
+    project: 'required',
+    title: 'required',
+}, uploadTimeline);
+
+function uploadTimeline(form) {
+    var formData = new FormData(form);
+    if (<?php echo pur_check_csrf_protection(); ?>) {
+        formData.append(csrfData.token_name, csrfData.hash);
+    }
+    $.ajax({
+        url: admin_url + 'sitephotos/upload_timeline',
+        method: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        dataType: 'json',
+        success:function(response) {
+            if (response.success) {
+                $('#upload_modal').modal('hide');
+                alert_float('success', response.message);
+                loadPhotos();
+            } else {
+                alert_float('danger', response.message || 'Upload failed.');
+            }
+        }
+    });
+}
+
+appValidateForm($('#edit_form'), {
+    edit_project: 'required',
+    edit_title: 'required',
+}, editTimeline);
+
+function editTimeline(form) {
+    var formData = new FormData(form);
+    if (<?php echo pur_check_csrf_protection(); ?>) {
+        formData.append(csrfData.token_name, csrfData.hash);
+    }
+    $.ajax({
+        url: admin_url + 'sitephotos/update_timeline/' + $('#edit_id').val(),
+        method: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        dataType: 'json',
+        success: function(response) {
+            if (response.success) {
+                $('#view_modal').modal('hide');
+                alert_float('success', response.message);
+                loadPhotos();
+            } else {
+                alert_float('danger', response.message || 'Update failed.');
+            }
+        },
+        error: function() {
+            alert_float('danger', 'Something went wrong while updating the photo.');
+        }
+    });
+}
+
 $(document).on('click', '.timeline_photo', function(e) {
     e.preventDefault();
     var id = $(this).data('id');
@@ -105,59 +166,6 @@ $('#files').on('change', function() {
         html += '<div class="col-md-2 preview_item"><img src="'+url+'"><div class="small text-muted">'+esc(file.name)+'</div></div>';
     });
     $('#file_preview').html(html);
-});
-
-$('#upload_form').on('submit', function(e) {
-    e.preventDefault();
-    var formData = new FormData(this);
-    if (<?php echo pur_check_csrf_protection(); ?>) {
-        formData.append(csrfData.token_name, csrfData.hash);
-    }
-    $.ajax({
-        url: admin_url + 'sitephotos/upload_timeline',
-        method: 'POST',
-        data: formData,
-        contentType: false,
-        processData: false,
-        dataType: 'json',
-        success:function(response) {
-            if (response.success) {
-                $('#upload_modal').modal('hide');
-                alert_float('success', response.message);
-                loadPhotos();
-            } else {
-                alert_float('danger', response.message || 'Upload failed.');
-            }
-        }
-    });
-});
-
-$('#edit_form').on('submit', function(e) {
-    e.preventDefault();
-    var formData = new FormData(this);
-    if (<?php echo pur_check_csrf_protection(); ?>) {
-        formData.append(csrfData.token_name, csrfData.hash);
-    }
-    $.ajax({
-        url: admin_url + 'sitephotos/update_timeline/' + $('#edit_id').val(),
-        method: 'POST',
-        data: formData,
-        contentType: false,
-        processData: false,
-        dataType: 'json',
-        success: function(response) {
-            if (response.success) {
-                $('#view_modal').modal('hide');
-                alert_float('success', response.message);
-                loadPhotos();
-            } else {
-                alert_float('danger', response.message || 'Update failed.');
-            }
-        },
-        error: function() {
-            alert_float('danger', 'Something went wrong while updating the photo.');
-        }
-    });
 });
 
 $(document).on('click', '#delete_selected', function(e) {
@@ -416,6 +424,13 @@ $(document).on('change', '#timeline_from_date, #timeline_to_date', function() {
 });
 
 $(document).on('change', 'select[name="timeline_area[]"], select[name="timeline_rfi[]"], select[name="timeline_drawing[]"]', function() {
+    loadPhotos();
+});
+
+$(document).on('click', '.reset_all_filters', function () {
+    $('select[name="timeline_area[]"]').selectpicker('val', []);
+    $('select[name="timeline_rfi[]"]').selectpicker('val', []);
+    $('select[name="timeline_drawing[]"]').selectpicker('val', []);
     loadPhotos();
 });
 
