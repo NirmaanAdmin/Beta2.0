@@ -3060,4 +3060,69 @@ class Projects_model extends App_Model
 
         return true;
     }
+
+    public function upload_project_timeline($project_id)
+    {
+        $upload_path = SITEPHOTOS_TIMELINE_UPLOAD_PATH;
+        if (!is_dir($upload_path)) {
+            if (!mkdir($upload_path, 0755, true)) {
+                return 0;
+            }
+        }
+
+        if (!isset($_FILES['file']) || !isset($_FILES['file']['name']) || empty($_FILES['file']['name'])
+        ) {
+            return 0;
+        }
+        $count = count($_FILES['file']['name']);
+        $uploaded = 0;
+        for ($i = 0; $i < $count; $i++) {
+            if (empty($_FILES['file']['name'][$i]) || $_FILES['file']['error'][$i] != UPLOAD_ERR_OK
+            ) {
+                continue;
+            }
+            $_FILES['single_file'] = [
+                'name'     => $_FILES['file']['name'][$i],
+                'type'     => $_FILES['file']['type'][$i],
+                'tmp_name' => $_FILES['file']['tmp_name'][$i],
+                'error'    => $_FILES['file']['error'][$i],
+                'size'     => $_FILES['file']['size'][$i],
+            ];
+            $config = [
+                'upload_path'   => $upload_path,
+                'allowed_types' => 'jpg|jpeg|png|gif|webp',
+                'max_size'      => 10240,
+                'encrypt_name'  => true,
+            ];
+            $this->load->library('upload');
+            $this->upload->initialize($config);
+            if ($this->upload->do_upload('single_file')) {
+                $file = $this->upload->data();
+                $photo_title = $file['orig_name'];
+                $insert_data = [
+                    'file_name'     => $file['file_name'],
+                    'original_name' => $photo_title,
+                    'title'         => $photo_title,
+                    'description'   => null,
+                    'project_id'    => !empty($project_id) ? $project_id : null,
+                    'uploaded_by'   => get_staff_user_id(),
+                    'uploaded_at'   => date('Y-m-d H:i:s'),
+                ];
+                $this->db->insert(db_prefix() . 'site_timeline_photos', $insert_data);
+                if ($this->db->affected_rows() > 0) {
+                    $uploaded++;
+                }
+            }
+        }
+        if ($uploaded > 0) {
+            return true;
+        }
+        return false;
+    }
+
+    public function get_project_timelines($project_id)
+    {
+        $this->db->where('project_id', $project_id);
+        return $this->db->get(db_prefix() . 'site_timeline_photos')->result_array();
+    }
 }

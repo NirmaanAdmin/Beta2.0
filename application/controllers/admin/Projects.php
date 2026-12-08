@@ -320,7 +320,7 @@ class Projects extends AdminController
                 $data['total_milestones'] = total_rows(db_prefix() . 'milestones', ['project_id' => $id]);
                 $data['milestones_found'] = $data['total_milestones'] > 0 || (!$data['total_milestones'] && total_rows(db_prefix() . 'tasks', ['rel_id' => $id, 'rel_type' => 'project', 'milestone' => 0]) > 0);
             } elseif ($group == 'project_files') {
-                $data['files'] = $this->projects_model->get_files($id);
+                $data['files'] = $this->projects_model->get_project_timelines($id);
             } elseif ($group == 'project_expenses') {
                 $this->load->model('taxes_model');
                 $this->load->model('expenses_model');
@@ -1329,5 +1329,18 @@ class Projects extends AdminController
             }
         }
         redirect(admin_url('projects/view/' . $project_id . '?group=project_directory'));
+    }
+
+    public function upload_project_timeline($project_id)
+    {
+        $this->projects_model->upload_project_timeline($project_id);
+    }
+
+    public function delete_project_timeline($id)
+    {
+        $this->load->model('sitephotos/sitephotos_model');
+        $this->sitephotos_model->delete_timeline($id);
+        set_alert('success', 'Selected photo(s) deleted successfully.');
+        redirect($_SERVER['HTTP_REFERER']);
     }
 }
